@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "Janela da biblioteca local",
+  "windows": ["main"],
+  "permissions": []
+}
