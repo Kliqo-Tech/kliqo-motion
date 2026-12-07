@@ -1,82 +1,124 @@
 # Kliqo Motion
 
-Aplicação desktop offline para importar, editar e aplicar wallpapers animados. O app Tauri usa um motor AppKit empacotado para reprodução no desktop do macOS.
+**Wallpapers animados para o seu desktop, sem nuvem e sem conta.** Importe vídeos MP4 ou GIFs, escolha o trecho que se repete e aplique atrás dos ícones, com um papel de parede diferente em cada monitor. A reprodução é sempre sem áudio.
+
+> **Estado: preview em desenvolvimento (0.7.0).** Só o **macOS** aplica wallpapers hoje, e o pacote de teste existe apenas para **macOS Intel**. Windows e Linux ainda não têm integração com o desktop. Veja [Plataformas](#plataformas).
+
+## O que o app faz
+
+- **Biblioteca local** com miniaturas, busca, favoritos, renomear e excluir. A exclusão remove só a cópia gerenciada, nunca o seu arquivo original.
+- **Editor não destrutivo:** loop A–B em milissegundos com linha do tempo, enquadramento (preencher, ajustar ou esticar), velocidade, zoom, posição, brilho, contraste e saturação.
+- **Um wallpaper por monitor:** mapa das telas, escolha da mídia de cada uma ou o mesmo wallpaper em todas.
+- **Controle do sistema:** pausar, retomar e remover; perfis Econômico, Equilibrado e Desempenho; pausa ao usar bateria, com app em tela cheia ou ao bloquear; abrir com a sessão e minimizar para a barra de menus.
+- **Privado por padrão:** tudo fica no seu computador. Sem login, comunidade, telemetria ou anúncios.
+
+## Instalação
+
+### macOS (preview Intel)
+
+Requisitos: **macOS 15 ou superior**, Mac com processador Intel.
+
+1. Obtenha `Kliqo-Motion-Preview-macOS-Intel.zip` (fornecido pela Kliqo, ou gerado conforme [Compilar o pacote](#compilar-o-pacote)) e extraia o arquivo.
+2. Mova **Kliqo Motion.app** para `Aplicativos` e abra pelo Finder.
+3. O preview tem assinatura local, sem certificado da Apple. Se o macOS bloquear a abertura, clique com o botão direito no app, escolha **Abrir** e confirme. Se persistir, remova a quarentena no Terminal:
+
+   ```sh
+   xattr -dr com.apple.quarantine "/Applications/Kliqo Motion.app"
+   ```
+
+O ZIP também traz **Kliqo Motion Preview.app**, um protótipo nativo que usa o mesmo catálogo, e um `Amostra.gif` para testar a importação.
+
+**Desinstalar:** use **Remover** na barra inferior, escolha **Sair do Kliqo Motion** no ícone da barra de menus, desative a abertura com a sessão em **Configurações** e apague os apps. Para apagar também a biblioteca, remova a pasta `~/Library/Application Support/com.kliqo.motion`.
+
+### macOS Apple Silicon
+
+Ainda não há pacote pronto. É possível compilar o preview ARM64 (veja [Compilar o pacote](#compilar-o-pacote)); ele foi gerado e inspecionado, mas **não foi executado em hardware Apple Silicon**.
+
+### Windows
+
+Sem instalador. O aplicativo compila com Tauri e abre a biblioteca e o editor, mas **não aplica wallpaper**: o adaptador Win32 (janela atrás dos ícones) está em desenvolvimento e ainda não foi validado. Para compilar, veja [Desenvolvimento](#desenvolvimento).
+
+### Linux
+
+Sem pacote. Como no Windows, o app compila e abre a biblioteca e o editor, mas **não aplica wallpaper**: o adaptador X11 está pendente e Wayland só será suportado após validação específica. No Linux, a miniatura de MP4 mostra apenas o marcador de formato. Para compilar, veja [Desenvolvimento](#desenvolvimento).
+
+## Plataformas
+
+| Plataforma | Wallpaper no desktop | Biblioteca e editor | Distribuição |
+| --- | --- | --- | --- |
+| macOS Intel | Funciona (AppKit) | Funciona | ZIP de preview |
+| macOS Apple Silicon | Compilado, sem teste em hardware | Compilado | Compilar localmente |
+| Windows 10/11 | Em desenvolvimento (Win32) | Compila, sem teste manual | Nenhuma |
+| Linux X11 | Em desenvolvimento | Compila, sem teste manual | Nenhuma |
+| Linux Wayland | Fora do escopo por ora | — | — |
+
+As evidências de cada verificação ficam na [matriz de testes](docs/TEST_MATRIX.md).
+
+## Como usar
+
+1. **Importe:** na **Biblioteca**, clique em **Importar MP4 ou GIF**. Em uma biblioteca vazia, **Adicionar amostras** carrega exemplos.
+2. **Edite (opcional):** no **Editor**, ajuste A e B, use **Testar loop sem áudio** e salve.
+3. **Aplique:** clique em **Aplicar** no cartão. Antes, escolha em **Monitor** uma tela ou **Todas as telas**.
+4. **Um wallpaper por tela:** em **Monitores**, clique na tela no mapa e escolha a mídia. Ali você também remove só aquela tela ou usa o mesmo wallpaper em todas. As escolhas ainda não são restauradas ao reabrir o app.
+5. **Ajuste o comportamento** em **Configurações**: enquadramento padrão, perfil de desempenho, pausas automáticas, abertura com a sessão e minimização para a barra de menus. Em **Sobre** ficam versão, privacidade e informações do sistema.
 
 ## Desenvolvimento
 
-Instale Node da versão de `.nvmrc`, Rust via rustup e os pré-requisitos nativos do Tauri. No macOS, use as Command Line Tools. No Windows, são necessários MSVC e WebView2. No Ubuntu, instale `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev` e `librsvg2-dev`. [Pré-requisitos do Tauri](https://v2.tauri.app/start/prerequisites/)
+Stack: Tauri 2, React, TypeScript, Vite, Rust e SQLite. No macOS, a reprodução usa AVFoundation/ImageIO e AppKit (Swift). O frontend não faz chamadas de rede.
+
+Pré-requisitos: Node da versão de `.nvmrc`, Rust via rustup (a versão está em `rust-toolchain.toml`) e os requisitos nativos do Tauri. [Guia do Tauri](https://v2.tauri.app/start/prerequisites/)
+
+| Sistema | Requisitos nativos |
+| --- | --- |
+| macOS | Command Line Tools (`xcode-select --install`) |
+| Windows | Microsoft C++ Build Tools (MSVC) e WebView2 |
+| Ubuntu/Debian | `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev` |
 
 ```sh
 npm ci
 npm run tauri dev
 ```
 
+Verificações:
+
 ```sh
 npm run lint
 npm run typecheck
 npm test
 npm run build
-cargo fmt --manifest-path src-tauri/Cargo.toml --check
-cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
-cargo test --locked --manifest-path src-tauri/Cargo.toml
+cargo fmt --manifest-path src-tauri/Cargo.toml --all --check
+cargo clippy --locked --manifest-path src-tauri/Cargo.toml --workspace --all-targets -- -D warnings
+cargo test --locked --manifest-path src-tauri/Cargo.toml --workspace
 npm run tauri build -- --debug --no-bundle -- --locked
 ```
 
-## Preview macOS
+### Compilar o pacote
 
-Extraia `.build/Kliqo-Motion-Preview-macOS-Intel.zip` e abra o app desejado pelo Finder.
-
-- **Kliqo Motion.app** abre a biblioteca Tauri. Use **Importar MP4 ou GIF**, a busca por nome e **Favoritos**. Cada cartão oferece **Aplicar** e os ícones de favorito, editar loop, renomear e excluir. No macOS Intel, **Aplicar** inicia o papel de parede pelo próprio Tauri. Use a barra inferior para pausar, retomar ou remover. Use **Configurações** para ajustar o enquadramento padrão e a ordem da biblioteca, e **Sobre** para ver versão, privacidade, sistema e contato. No editor, clique em uma miniatura da linha do tempo para ir àquele ponto, ajuste A e B em milissegundos, use **Testar loop sem áudio** para MP4 ou GIF e escolha **Enquadramento** para ver o efeito na prévia e clique em **Salvar edição** ou **Salvar e aplicar**. A opção **Usar padrão** segue Configurações. Abra **Velocidade e imagem** para ajustar velocidade, zoom, posição, brilho, contraste e saturação. **Restaurar ajustes** repõe esses controles sem mudar o loop e o enquadramento.
-- **Kliqo Motion Preview.app** abre a PoC nativa. Escolha um item na biblioteca e use **Prévia em janela** ou **Aplicar no desktop**. Ao selecionar o item, o app carrega o intervalo e o enquadramento salvos no Tauri. Reabra o app nativo se ele estava aberto durante a edição.
-
-No topo da **Biblioteca** ou do **Editor**, use **Monitor** para escolher uma tela ou **Todas as telas** antes de aplicar. Para usar uma mídia diferente em cada tela, abra **Monitores**, clique na tela no mapa e escolha a mídia; ali também é possível remover só aquela tela ou usar o mesmo wallpaper em todas. As escolhas ainda não são restauradas ao reabrir o app. Em **Desempenho e pausa**, escolha o perfil e as condições de pausa para a próxima aplicação. Em **Inicialização e janela**, é possível abrir o app com a sessão do usuário e manter a reprodução ao fechar a janela. Ative **Minimizar para a bandeja ao fechar a janela** para manter o wallpaper ativo. No macOS, clique no ícone da barra de menus para reabrir a janela ou use o botão direito e selecione **Sair do Kliqo Motion** para encerrar o app e remover os wallpapers ativos.
-
-Os dois apps compartilham o catálogo. Se a biblioteca Tauri já estiver aberta quando você fizer uma alteração no app nativo, clique em **Atualizar**. Reimporte o original para recuperar uma cópia ausente. A exclusão pede confirmação e preserva o arquivo original.
-
-Os dados ficam no diretório local de suporte do app. A amostra de MP4 vem embutida e o GIF de exemplo vem na pasta extraída para testar a importação.
-
-Para gerar o preview Intel, execute `bash scripts/build-macos-intel-preview.sh` com Swift, Rust, Node/npm e FFmpeg instalados, após executar `npm ci`. O ZIP inclui o auxiliar Rust e SQLite. FFmpeg é usado para gerar as amostras durante o build.
-
-## PoC no macOS
-
-Gere uma amostra local de 4 s com vídeo H.264 e áudio AAC. A PoC reproduz apenas a trilha de vídeo.
+Requer Swift, Rust, Node/npm e FFmpeg (o FFmpeg só gera as amostras), depois de `npm ci`.
 
 ```sh
-mkdir -p .build
-ffmpeg -v error -f lavfi -i 'testsrc2=duration=4:size=640x360:rate=30' \
-  -f lavfi -i 'sine=frequency=440:duration=4' -c:v libx264 -pix_fmt yuv420p \
-  -c:a aac .build/amostra.mp4
-swiftc prototypes/macos/*.swift -o .build/macos-poc
-.build/macos-poc smoke .build/amostra.mp4 1000 2500
-.build/macos-poc desktop-smoke .build/amostra.mp4 1000 2500
-.build/macos-poc preview .build/amostra.mp4 1000 2500
-.build/macos-poc desktop .build/amostra.mp4 1000 2500
+bash scripts/build-macos-intel-preview.sh     # gera .build/Kliqo-Motion-Preview-macOS-Intel.zip
+bash scripts/build-macos-preview.sh arm64     # gera o preview Apple Silicon
 ```
 
-O modo `preview` sem caminho abre os controles. O modo `desktop` sem caminho abre um seletor MP4 e usa o primeiro segundo do vídeo. Use uma sessão gráfica para observar o modo `desktop`. Encerre o protótipo com Ctrl+C no terminal para remover a janela. Na PoC, use uma única tela.
+O script valida assinatura local, reprodução de MP4 e GIF e a integridade do ZIP antes de substituir o arquivo.
 
-Para repetir o teste isolado da libmpv, execute `python3 prototypes/mpv/smoke.py /caminho/da/libmpv .build/amostra.mp4` com a biblioteca e suas dependências no caminho do carregador do sistema. A matriz documenta a configuração usada com IINA.
+### Estrutura
 
-[Acompanhar o roadmap](docs/ROADMAP.md) · [Consultar a matriz de testes](docs/TEST_MATRIX.md) · [Ler o escopo](docs/ESCOPO_DESENVOLVIMENTO.md)
+| Pasta | Conteúdo |
+| --- | --- |
+| `src/` | Interface React |
+| `src-tauri/` | Aplicativo Tauri e comandos IPC |
+| `src-tauri/library/` | Biblioteca SQLite, importação e validação (Rust) |
+| `prototypes/macos/` | Motor AppKit/AVFoundation (Swift) |
+| `prototypes/mpv/` | Teste isolado da libmpv |
+| `scripts/` | Geração dos pacotes e verificações |
+| `docs/` | Escopo, roadmap, status, design, matriz de testes e decisões |
 
-### Ensaio gráfico no macOS Intel
+## Documentação
 
-1. Abra o preview e clique em **Aplicar no desktop**. No Finder, mostre o desktop e abra um ícone enquanto a animação estiver ativa.
-2. Se houver outro desktop no Mission Control, alterne entre os dois e confira se o wallpaper continua atrás dos ícones.
-3. Com o wallpaper tocando, use **Repousar** no menu Apple e desperte o Mac. Confirme que o movimento voltou. Repita depois de clicar em **Pausar** e confira que ele continua pausado.
-4. Clique em **Remover reprodução** e confira o retorno do fundo configurado.
+[Escopo](docs/ESCOPO_DESENVOLVIMENTO.md) · [Roadmap](docs/ROADMAP.md) · [Status](docs/STATUS.md) · [Design](docs/DESIGN.md) · [Matriz de testes](docs/TEST_MATRIX.md) · [Protótipo nativo no macOS](docs/PROTOTIPOS_MACOS.md) · [Changelog](CHANGELOG.md)
 
-### Medição local de desempenho
+## Sobre
 
-Gere uma amostra H.264 1080p/30 FPS com áudio e execute o binário da PoC com o modo `benchmark` em sessão gráfica.
-
-```sh
-mkdir -p .build
-ffmpeg -v error -f lavfi -i 'testsrc2=duration=10:size=1920x1080:rate=30' \
-  -f lavfi -i 'sine=frequency=440:duration=10' -c:v libx264 -preset fast \
-  -pix_fmt yuv420p -c:a aac .build/benchmark-1080p30.mp4
-swiftc prototypes/macos/*.swift -o .build/macos-poc
-KLIQO_BENCHMARK_SECONDS=600 caffeinate -di .build/macos-poc benchmark .build/benchmark-1080p30.mp4 1000 9000
-```
-
-O comando mede o tempo até a primeira imagem, CPU do processo e pico de RSS. Usa 5 segundos de aquecimento e mede 10 segundos de pausa após a reprodução. O `caffeinate` evita o repouso por inatividade durante a coleta. Para um ensaio rápido, defina `KLIQO_BENCHMARK_SECONDS=30`.
+Desenvolvido pela Kliqo Technology · contato@kliqo.tech · [@kliqotech](https://www.instagram.com/kliqotech/)

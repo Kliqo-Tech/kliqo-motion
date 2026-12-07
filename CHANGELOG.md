@@ -2,6 +2,8 @@
 
 ## Em desenvolvimento
 
+- README reescrito com visão do projeto e instalação por plataforma; comandos do protótipo movidos para `docs/PROTOTIPOS_MACOS.md`.
+
 - Preview Intel 0.7.0 com a página Monitores: mapa das telas, wallpaper por tela, remoção individual e uso em todas. Aplicar em uma tela deixa de apagar as demais.
 
 - Preview Intel 0.6.2 move o seletor de monitor para o topo da Biblioteca e do Editor.

@@ -73,8 +73,7 @@ Código funcional dentro do escopo, critérios de aceite atendidos, testes e lim
 
 ## Última alteração
 
-- Data: 2026-12-05.
-- Resumo: preview Intel 0.7.0 com a página Monitores. `wallpaper_displays` informa a posição de cada tela; `stop_wallpaper` aceita `monitor`. Ao mudar uma tela com wallpaper em "todas", o frontend redistribui o anterior para as demais (a reprodução delas reinicia), também na Biblioteca e no Editor.
-- Verificações: typecheck, 10 testes frontend, 14 Rust, build, Clippy e formatação aprovados; Biome com avisos de CSS. Interface conferida no Chrome headless com CSP de produção e IPC simulado. No macOS Intel com duas telas físicas, o auxiliar do ZIP 0.7.0 reproduziu MP4 em uma e GIF na outra simultaneamente e encerrou ambos. Clique pela WebView do Tauri com duas telas ainda sem ensaio manual.
-- Limitações: as atribuições por tela não são restauradas ao reabrir o app.
-- Próximo passo: ensaio manual da página Monitores pela usuária; avaliar restauração das atribuições, hotplug e DPI misto.
+- Data: 2026-12-06.
+- Resumo: README reescrito com visão do produto, instalação por plataforma (macOS Intel por ZIP; Apple Silicon, Windows e Linux sem pacote e sem aplicação de wallpaper), uso, desenvolvimento e estrutura. Os comandos da PoC e do benchmark foram movidos para `docs/PROTOTIPOS_MACOS.md`. Sem mudança de código.
+- Verificações: caminhos, scripts e comandos citados conferidos no repositório. Instruções de quarentena e desinstalação no macOS não foram executadas em um Mac limpo.
+- Próximo passo: ensaio manual do preview 0.7.0 e restauração das atribuições por monitor.
